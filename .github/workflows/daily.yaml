@@ -5,8 +5,6 @@ on:
     - cron: '0 23 * * *'
 env:
   TESTCONTAINERS_PULL_TIMEOUT: 300
-  # TODO remove -Dcli.snapshot.test-released-quarkus=false from all Maven commands below
-  # once main targets Quarkus main (4.x) via PR #3191
 jobs:
   build-quarkus:
     name: Build Quarkus
@@ -14,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        java: [ 17 ]
+        java: [ 21 ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Reclaim Disk Space
@@ -36,17 +34,17 @@ jobs:
           cat > $GITHUB_WORKSPACE/.github/config.yaml <<EOF
           ---
           core:
-            branch: "3.40"
-            version: 3.40.999-SNAPSHOT
+            branch: main
+            version: 999-SNAPSHOT
           platform:
-            branch: "3.40"
-            version: 3.40.999-core-3.40-SNAPSHOT
+            branch: main
+            version: 999-core-main-SNAPSHOT
           langchain4j:
-            branch: "1.13"
-            version: 1.13.999-SNAPSHOT
+            branch: main
+            version: 999-SNAPSHOT
           mcp:
-            branch: 2.0.x
-            version: 2.0.999-SNAPSHOT
+            branch: main
+            version: 999-SNAPSHOT
           httpp:
             branch: 3.x
             version: 999-SNAPSHOT
@@ -75,7 +73,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        java: [ 17, 21, 25 ]
+        java: [ 21, 25 ]
         profiles: [ "root-modules", "http-modules,security-modules,spring-modules", "hibernate-modules",
                    "sql-db-modules", "root-modules -pl build/podman/,build/docker -Dtest-ubi8-compatibility",
                    "messaging-modules,websockets-modules,monitoring-modules,cache-modules,test-tooling-modules,nosql-db-modules,ai-modules"]
