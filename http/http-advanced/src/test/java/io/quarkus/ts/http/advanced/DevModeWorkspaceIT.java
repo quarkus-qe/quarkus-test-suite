@@ -93,20 +93,20 @@ public class DevModeWorkspaceIT {
                 page.navigate(pageURL);
 
                 // Check, that the correct file was opened
-                Locator textArea = page.locator("#code");
+                ElementHandle textArea = page.waitForSelector("#code");
                 String code = textArea.getAttribute("value");
                 Assertions.assertTrue(code.contains("PathSpecificHeadersResource"),
                         "The code doesn't contain the expected value: " + code);
 
                 //Edit the file and save the changes
                 String expectedCode = code.replace("@Path(\"/any\")", "@Path(\"/this\")");
-                Locator editor = textArea.locator(".cm-content");
+                ElementHandle editor = textArea.waitForSelector(".cm-content");
                 // Replace the CodeMirror document through keyboard events so the new source is not appended.
                 editor.click();
                 editor.press("ControlOrMeta+A");
                 editor.press("Backspace");
                 page.keyboard().insertText(expectedCode);
-                Locator save = page.locator(".mainMenuBarButtons > vaadin-button:nth-child(1)");
+                ElementHandle save = page.waitForSelector(".mainMenuBarButtons > vaadin-button:nth-child(1)");
                 save.click();
 
                 AwaitilityUtils.untilAsserted(() -> {
@@ -129,8 +129,8 @@ public class DevModeWorkspaceIT {
                 // Refresh after live reload completes to ensure the workspace UI is reloaded with updated source content.
                 page.reload();
                 // check that the changes are reflected in UI as well
-                ElementHandle newCode = page.waitForSelector("#code");
-                String currentEditorValue = newCode.getAttribute("value");
+                textArea = page.waitForSelector("#code");
+                String currentEditorValue = textArea.getAttribute("value");
                 Assertions.assertTrue(currentEditorValue.contains("@Path(\"/this\")"),
                         "The code doesn't contain the expected value: " + currentEditorValue);
                 // Check, that the changes were applied
