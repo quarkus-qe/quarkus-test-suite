@@ -86,8 +86,10 @@ public class AccessLoggingIT {
         // adding extra 520 because the max file is not actual maximum of the file size :-)
         // it is just a limit after which Quarkus rotates (when logging finishes)
         // see https://github.com/quarkusio/quarkus/issues/44346
-        assertTrue(Files.size(accessLogPath()) <= 5520,
-                "Main log size should be max 5KB + 520B buffer, but was " + Files.size(accessLogPath()));
+        assertTrue(Files.size(accessLogPath()) <= (5120 + 500),
+                "Main log size of %s should be max 5KB + 500B buffer, but was %s "
+                        .formatted(accessLogPath(),
+                                Files.size(accessLogPath())));
 
         // check that archive logs are valid zip files
         for (String filename : logFileNames) {
