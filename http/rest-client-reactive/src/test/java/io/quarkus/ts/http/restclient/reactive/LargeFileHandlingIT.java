@@ -93,6 +93,7 @@ public class LargeFileHandlingIT {
         assertEquals(serverSum, clientSum);
     }
 
+    @Disabled("https://github.com/quarkusio/quarkus/issues/59014")
     @Test
     public void downloadMultipart() {
         Response hashSum = app.given().get("/file/hash");
