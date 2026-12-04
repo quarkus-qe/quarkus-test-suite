@@ -6,6 +6,8 @@ on:
 env:
   QUARKUS_BUILD: 3.40.999-SNAPSHOT
   TESTCONTAINERS_PULL_TIMEOUT: 300
+  # TODO remove -Dcli.snapshot.test-released-quarkus=false from all Maven commands below
+  # once main targets Quarkus main (4.x) via PR #3191
 jobs:
   build-quarkus:
     name: Build Quarkus
