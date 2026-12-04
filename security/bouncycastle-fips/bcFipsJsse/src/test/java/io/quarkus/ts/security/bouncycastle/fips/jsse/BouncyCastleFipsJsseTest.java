@@ -16,6 +16,8 @@ import jakarta.inject.Inject;
 import org.bouncycastle.jcajce.provider.BouncyCastleFipsProvider;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnJre;
+import org.junit.jupiter.api.condition.JRE;
 
 import io.quarkus.runtime.util.ClassPathUtils;
 import io.quarkus.test.junit.QuarkusTest;
@@ -40,6 +42,7 @@ public class BouncyCastleFipsJsseTest {
     @Tag("QUARKUS-2749")
     @Tag("QUARKUS-7865")
     @Test
+    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkus-qe/quarkus-test-suite/issues/3300")
     public void verifyBouncyCastleFipsAndJsseProviderAvailability() throws Exception {
         WebClient webClient = WebClient.create(new io.vertx.mutiny.core.Vertx(vertx), createWebClientOptions());
         String body = webClient
