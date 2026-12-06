@@ -8,8 +8,6 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
-import org.junit.jupiter.api.condition.DisabledOnJre;
-import org.junit.jupiter.api.condition.JRE;
 
 import io.quarkus.test.bootstrap.LookupService;
 import io.quarkus.test.bootstrap.RestService;
@@ -43,14 +41,13 @@ public abstract class AbstractOpenSslRestClientFipsCompliantIT {
 
     @Test
     @Order(2)
-    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkus-qe/quarkus-test-suite/issues/3300")
     public void testClientStrictSecP256r1MLKEM768AndServerStrictSecP384r1MLKEM1024() {
         setupAndRestartClient(client, "strict", "SecP256r1MLKEM768");
         client.given()
                 .get("/client/hello")
                 .then()
                 .statusCode(SC_INTERNAL_SERVER_ERROR);
-        client.logs().assertContains(LOG_HANDSHAKE_FAILURE_CLIENT);
+        client.logs().assertContains(LOG_HANDSHAKE_FAILURE_SERVER, LOG_HANDSHAKE_FAILURE_CLIENT);
     }
 
     @Test
@@ -89,14 +86,13 @@ public abstract class AbstractOpenSslRestClientFipsCompliantIT {
 
     @Test
     @Order(6)
-    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkus-qe/quarkus-test-suite/issues/3300")
     public void testClientStrictSecP256r1MLKEM768AndServerClientNegotiatedSecP384r1MLKEM1024() {
         setupAndRestartClient(client, "strict", "SecP256r1MLKEM768");
         client.given()
                 .get("/client/hello")
                 .then()
                 .statusCode(SC_INTERNAL_SERVER_ERROR);
-        client.logs().assertContains(LOG_HANDSHAKE_FAILURE_CLIENT);
+        client.logs().assertContains(LOG_HANDSHAKE_FAILURE_SERVER, LOG_HANDSHAKE_FAILURE_CLIENT);
     }
 
     @Test
@@ -135,14 +131,13 @@ public abstract class AbstractOpenSslRestClientFipsCompliantIT {
 
     @Test
     @Order(10)
-    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkus-qe/quarkus-test-suite/issues/3300")
     public void testClientStrictSecP256r1MLKEM768AndServerClientNegotiatedSecP384r1MLKEM1024AndSecp384r1() {
         setupAndRestartClient(client, "strict", "SecP256r1MLKEM768");
         client.given()
                 .get("/client/hello")
                 .then()
                 .statusCode(SC_INTERNAL_SERVER_ERROR);
-        client.logs().assertContains(LOG_HANDSHAKE_FAILURE_CLIENT);
+        client.logs().assertContains(LOG_HANDSHAKE_FAILURE_SERVER, LOG_HANDSHAKE_FAILURE_CLIENT);
     }
 
     @Test
@@ -169,7 +164,6 @@ public abstract class AbstractOpenSslRestClientFipsCompliantIT {
 
     @Test
     @Order(13)
-    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkus-qe/quarkus-test-suite/issues/3300")
     public void testClientStrictSecP384r1MLKEM1024AndServerRelaxed() {
         setupAndRestartServer(server, "relaxed", "Secp384r1");
         setupAndRestartClient(client, "strict", "SecP384r1MLKEM1024");
@@ -177,31 +171,29 @@ public abstract class AbstractOpenSslRestClientFipsCompliantIT {
                 .get("/client/hello")
                 .then()
                 .statusCode(SC_INTERNAL_SERVER_ERROR);
-        client.logs().assertContains(LOG_HANDSHAKE_FAILURE_CLIENT);
+        client.logs().assertContains(LOG_HANDSHAKE_FAILURE_SERVER, LOG_HANDSHAKE_FAILURE_CLIENT);
     }
 
     @Test
     @Order(14)
-    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkus-qe/quarkus-test-suite/issues/3300")
     public void testClientStrictSecP256r1MLKEM768AndServerRelaxed() {
         setupAndRestartClient(client, "strict", "SecP384r1MLKEM1024");
         client.given()
                 .get("/client/hello")
                 .then()
                 .statusCode(SC_INTERNAL_SERVER_ERROR);
-        client.logs().assertContains(LOG_HANDSHAKE_FAILURE_CLIENT);
+        client.logs().assertContains(LOG_HANDSHAKE_FAILURE_SERVER, LOG_HANDSHAKE_FAILURE_CLIENT);
     }
 
     @Test
     @Order(15)
-    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkus-qe/quarkus-test-suite/issues/3300")
     public void testClientClientNegotiatedSecP384r1MLKEM1024AndServerRelaxed() {
         setupAndRestartClient(client, "client-negotiated", "SecP384r1MLKEM1024");
         client.given()
                 .get("/client/hello")
                 .then()
                 .statusCode(SC_INTERNAL_SERVER_ERROR);
-        client.logs().assertContains(LOG_HANDSHAKE_FAILURE_CLIENT);
+        client.logs().assertContains(LOG_HANDSHAKE_FAILURE_SERVER, LOG_HANDSHAKE_FAILURE_CLIENT);
     }
 
     @Test
