@@ -85,7 +85,7 @@ public class McpJavaMixedAnnotationServer {
     // See AdvancedServer#elicitation for the Quarkus equivalent
     @org.mcpjava.server.tools.Tool(name = "standardElicitation", description = "Standard tool using the Quarkus-only Elicitation")
     String standardElicitation(Elicitation elicitation) {
-        if (!elicitation.isSupported()) {
+        if (!elicitation.isFormModeSupported() && elicitation.isServerInitiatedRequestSupported()) {
             return "Elicitation not supported";
         }
         ElicitationRequest request = elicitation.requestBuilder()
