@@ -14,7 +14,6 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Response;
 
-import org.hibernate.LockMode;
 import org.hibernate.StatelessSession;
 import org.hibernate.jpa.AvailableHints;
 
@@ -56,11 +55,7 @@ public class StatelessSessionResource {
     @Path("/get/{id}")
     public Response getDataById(@PathParam("id") int id) {
         try {
-            // TODO Quarkus 4: explicit LockMode.NONE workaround for Hibernate ORM 8 bug where
-            // StatelessSession.get(Class, Object) passes null LockMode to the 2nd level cache,
-            // causing NPE in CacheLoadHelper.loadFromSecondLevelCache()
-            // Fix: https://github.com/hibernate/hibernate-orm/pull/13701
-            var entity = statelessSession.get(MyCachedEntity.class, new MyEntityId(id), LockMode.NONE);
+            var entity = statelessSession.get(MyCachedEntity.class, new MyEntityId(id));
             return Response.ok(entity.getData()).build();
         } catch (EntityNotFoundException e) {
             return Response.status(Response.Status.NOT_FOUND).build();
@@ -71,9 +66,7 @@ public class StatelessSessionResource {
     @DELETE
     @Path("/delete/{id}")
     public void delete(@PathParam("id") int id) {
-        // TODO Quarkus 4: explicit LockMode.NONE workaround for Hibernate ORM 8 StatelessSession.get() NPE with 2nd level cache
-        // Fix: https://github.com/hibernate/hibernate-orm/pull/13701
-        var entity = statelessSession.get(MyCachedEntity.class, new MyEntityId(id), LockMode.NONE);
+        var entity = statelessSession.get(MyCachedEntity.class, new MyEntityId(id));
         statelessSession.delete(entity);
     }
 

@@ -12,7 +12,6 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Response;
 
-import org.hibernate.LockMode;
 import org.hibernate.StatelessSession;
 
 @Path("/soft-delete/{id}")
@@ -35,9 +34,7 @@ public class SoftDeleteResource {
     @GET
     public Response getById(@PathParam("id") long id) {
         try {
-            // TODO Quarkus 4: explicit LockMode.NONE workaround for Hibernate ORM 8 StatelessSession.get() NPE with 2nd level cache
-            // Fix: https://github.com/hibernate/hibernate-orm/pull/13701
-            var entity = statelessSession.get(SoftDeleteEntity.class, id, LockMode.NONE);
+            var entity = statelessSession.get(SoftDeleteEntity.class, id);
             return Response.ok(entity.getId()).build();
         } catch (EntityNotFoundException e) {
             return Response.status(Response.Status.NOT_FOUND).build();
@@ -47,9 +44,7 @@ public class SoftDeleteResource {
     @Transactional
     @DELETE
     public void delete(@PathParam("id") long id) {
-        // TODO Quarkus 4: explicit LockMode.NONE workaround for Hibernate ORM 8 StatelessSession.get() NPE with 2nd level cache
-        // Fix: https://github.com/hibernate/hibernate-orm/pull/13701
-        statelessSession.delete(statelessSession.get(SoftDeleteEntity.class, id, LockMode.NONE));
+        statelessSession.delete(statelessSession.get(SoftDeleteEntity.class, id));
     }
 
     @GET
@@ -67,9 +62,7 @@ public class SoftDeleteResource {
     @PUT
     public void setHomeAddress(@PathParam("id") long id, @QueryParam("street") String street, @QueryParam("city") String city,
             @QueryParam("state") String state, @QueryParam("zip") String zip) {
-        // TODO Quarkus 4: explicit LockMode.NONE workaround for Hibernate ORM 8 StatelessSession.get() NPE with 2nd level cache
-        // Fix: https://github.com/hibernate/hibernate-orm/pull/13701
-        var entity = statelessSession.get(SoftDeleteEntity.class, id, LockMode.NONE);
+        var entity = statelessSession.get(SoftDeleteEntity.class, id);
         entity.setHomeAddress(new Address(street, city, state, zip));
         statelessSession.update(entity);
     }
@@ -79,9 +72,7 @@ public class SoftDeleteResource {
     @PUT
     public void setWorkAddress(@PathParam("id") long id, @QueryParam("street") String street, @QueryParam("city") String city,
             @QueryParam("state") String state, @QueryParam("zip") String zip) {
-        // TODO Quarkus 4: explicit LockMode.NONE workaround for Hibernate ORM 8 StatelessSession.get() NPE with 2nd level cache
-        // Fix: https://github.com/hibernate/hibernate-orm/pull/13701
-        var entity = statelessSession.get(SoftDeleteEntity.class, id, LockMode.NONE);
+        var entity = statelessSession.get(SoftDeleteEntity.class, id);
         entity.setWorkAddress(new Address(street, city, state, zip));
         statelessSession.update(entity);
     }
