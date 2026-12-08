@@ -40,8 +40,10 @@ public abstract class AbstractJakartaDataIT {
         svc
                 .withProperty("db-url", () -> database.getJdbcUrl())
                 .withProperty("db-password", database::getPassword)
-                .withProperty("db-username", database::getUser)
-                .withProperty("quarkus.profile", dataSourceName);
+                .withProperty("db-username", database::getUser);
+        //                .withProperty("quarkus.profile", dataSourceName);
+        //        todo drop the different properties files when https://github.com/quarkus-qe/quarkus-test-framework/issues/2095 is fixed
+        //        and we can use quarkus.profile quarkus.datasource.db-kind property at a build time
         return svc;
     }
 
