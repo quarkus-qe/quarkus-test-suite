@@ -1,6 +1,7 @@
 package io.quarkus.qe.hibernate.data;
 
 import jakarta.inject.Named;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -32,11 +33,12 @@ public class SoftDeleteResource {
 
     @GET
     public Response getById(@PathParam("id") long id) {
-        var entity = statelessSession.get(SoftDeleteEntity.class, id);
-        if (entity == null) {
+        try {
+            var entity = statelessSession.get(SoftDeleteEntity.class, id);
+            return Response.ok(entity.getId()).build();
+        } catch (EntityNotFoundException e) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        return Response.ok(entity.getId()).build();
     }
 
     @Transactional

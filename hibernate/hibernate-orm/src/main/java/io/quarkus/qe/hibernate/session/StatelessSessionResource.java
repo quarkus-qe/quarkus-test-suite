@@ -3,6 +3,7 @@ package io.quarkus.qe.hibernate.session;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.persistence.Cache;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -53,11 +54,12 @@ public class StatelessSessionResource {
     @GET
     @Path("/get/{id}")
     public Response getDataById(@PathParam("id") int id) {
-        var entity = statelessSession.get(MyCachedEntity.class, new MyEntityId(id));
-        if (entity == null) {
+        try {
+            var entity = statelessSession.get(MyCachedEntity.class, new MyEntityId(id));
+            return Response.ok(entity.getData()).build();
+        } catch (EntityNotFoundException e) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
-        return Response.ok(entity.getData()).build();
     }
 
     @Transactional
