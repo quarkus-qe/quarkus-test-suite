@@ -30,8 +30,9 @@ public class SpiffeTestResource {
     @ConfigProperty(name = "spiffe.test.token-path")
     Optional<String> tokenPath;
 
-    @ConfigProperty(name = "spiffe.test.jwks", defaultValue = "{\"keys\":[]}")
-    String jwks;
+    // Base64url-encoded JWKS: Windows strips the double quotes of JSON passed as a -D command-line argument
+    @ConfigProperty(name = "spiffe.test.jwks-base64")
+    Optional<String> jwksBase64;
 
     void onStartup(@Observes StartupEvent event) {
         if (tokenPath.isPresent() && !tokenPath.get().isEmpty()) {
@@ -68,6 +69,8 @@ public class SpiffeTestResource {
     @Path("/bundle")
     @Produces(MediaType.APPLICATION_JSON)
     public String getBundle() {
-        return jwks;
+        return jwksBase64
+                .map(value -> new String(Base64.getUrlDecoder().decode(value), StandardCharsets.UTF_8))
+                .orElse("{\"keys\":[]}");
     }
 }
