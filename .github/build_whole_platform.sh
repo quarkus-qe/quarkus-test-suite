@@ -11,6 +11,9 @@ if [ ! $(which yq) ]; then
   exit 1
 fi
 
+xsltproc --version
+yq --version
+
 usage() {
   echo "Usage: $0 --settings <maven-settings.xml> --repo <local-maven-repo-dir> --config <platform-config-yaml> --minimiser <xsl-file>"
   exit 1
@@ -31,6 +34,14 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "${SETTINGS}" ] && [ -n "${REPO}" ] && [ -n "${CONFIG}" ] && [ -n "${MINIMISER}" ] || usage
+
+for file_var in CONFIG MINIMISER; do
+  file="${!file_var}"
+  if [ ! -f "${file}" ] || [ ! -s "${file}" ]; then
+    echo "${file_var} file '${file}' does not exist or is empty!"
+    exit 1
+  fi
+done
 
 CORE_BRANCH=$(yq eval '.core.branch' ${CONFIG})
 QUARKUS_BUILD=$(yq eval '.core.version' ${CONFIG})
