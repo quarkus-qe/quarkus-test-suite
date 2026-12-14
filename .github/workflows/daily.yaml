@@ -59,8 +59,8 @@ jobs:
           $GITHUB_WORKSPACE/.github/build_whole_platform.sh \
           --settings ${{ env.MVN_SETTINGS }} \
           --repo ${{ env.LOCAL_REPO }} \
-          --config $GITHUB_WORKSPACE/.github/config.yaml \
-          --minimiser $GITHUB_WORKSPACE/.github/minimise_platform.xsl
+          --config "${GITHUB_WORKSPACE}/.github/config.yaml" \
+          --minimiser "${GITHUB_WORKSPACE}/.github/minimise_platform.xsl"
       - name: Cache Build Outputs
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
