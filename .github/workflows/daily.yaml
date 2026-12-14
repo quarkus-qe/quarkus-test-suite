@@ -36,13 +36,13 @@ jobs:
           cat > $GITHUB_WORKSPACE/.github/config.yaml <<EOF
           ---
           core:
-            branch: 3.40
+            branch: "3.40"
             version: 3.40.999-SNAPSHOT
           platform:
-            branch: 3.40
+            branch: "3.40"
             version: 3.40.999-core-3.40-SNAPSHOT
           langchain4j:
-            branch: 1.13
+            branch: "1.13"
             version: 1.13.999-SNAPSHOT
           mcp:
             branch: 2.0.x
