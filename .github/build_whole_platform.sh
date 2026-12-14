@@ -63,9 +63,9 @@ echo "Building platform ${PLATFORM_BUILD} using Quarkus Core ${QUARKUS_BUILD}, L
 BASE_DIR=${PWD}
 # ====================
 echo "Building core ${CORE_BRANCH}"
-
+# Disable scalpel is needed as the scalpel comparing the changes between HEAD and origin/3.40 and don't find any for Quarkus repo
 git clone -b ${CORE_BRANCH} https://github.com/quarkusio/quarkus.git && cd quarkus
-mvn -B -ntp -s "${SETTINGS}" clean install -Dquickly -Dno-test-modules -Prelocations -Dinsecure.repositories=WARN -Dmaven.repo.local="${REPO}" -DaltDeploymentRepository=local::file:"${REPO}" -DdeployAtEnd
+mvn -B -ntp -s "${SETTINGS}" clean install -Dquickly -Dscalpel.enabled=false -Dno-test-modules -Prelocations -Dinsecure.repositories=WARN -Dmaven.repo.local="${REPO}" -DaltDeploymentRepository=local::file:"${REPO}" -DdeployAtEnd
 cd ${BASE_DIR}
 # ====================
 echo "Build Quarkus Langchain4j ${LANGCHAIN4J_BUILD}"
