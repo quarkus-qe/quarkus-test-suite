@@ -43,20 +43,20 @@ for file_var in CONFIG MINIMISER; do
   fi
 done
 
-CORE_BRANCH=$(yq eval '.core.branch' ${CONFIG})
-QUARKUS_BUILD=$(yq eval '.core.version' ${CONFIG})
+CORE_BRANCH=$(yq -r '.core.branch' ${CONFIG})
+QUARKUS_BUILD=$(yq -r '.core.version' ${CONFIG})
 
-LANGCHAIN4J_BRANCH=$(yq eval '.langchain4j.branch' ${CONFIG})
-LANGCHAIN4J_BUILD=$(yq eval '.langchain4j.version' ${CONFIG})
+LANGCHAIN4J_BRANCH=$(yq -r '.langchain4j.branch' ${CONFIG})
+LANGCHAIN4J_BUILD=$(yq -r '.langchain4j.version' ${CONFIG})
 
-MCP_BRANCH=$(yq eval '.mcp.branch' ${CONFIG})
-MCP_BUILD=$(yq eval '.mcp.version' ${CONFIG})
+MCP_BRANCH=$(yq -r '.mcp.branch' ${CONFIG})
+MCP_BUILD=$(yq -r '.mcp.version' ${CONFIG})
 
-HTTP_PROBLEM_BRANCH=$(yq eval '.httpp.branch' ${CONFIG})
-HTTP_PROBLEM_BUILD=$(yq eval '.httpp.version' ${CONFIG})
+HTTP_PROBLEM_BRANCH=$(yq -r '.httpp.branch' ${CONFIG})
+HTTP_PROBLEM_BUILD=$(yq -r '.httpp.version' ${CONFIG})
 
-PLATFORM_BRANCH=$(yq eval '.platform.branch' ${CONFIG})
-PLATFORM_BUILD=$(yq eval '.platform.version' ${CONFIG})
+PLATFORM_BRANCH=$(yq -r '.platform.branch' ${CONFIG})
+PLATFORM_BUILD=$(yq -r '.platform.version' ${CONFIG})
 # This output also allows us to fail early if any variable is unset
 echo "Building platform ${PLATFORM_BUILD} using Quarkus Core ${QUARKUS_BUILD}, Langchain4j ${LANGCHAIN4J_BUILD}, MCP server ${MCP_BUILD} and HTTP Problem ${HTTP_PROBLEM_BUILD}"
 
