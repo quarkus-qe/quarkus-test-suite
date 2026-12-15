@@ -7,7 +7,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,15 +16,14 @@ import java.util.stream.Collectors;
 
 import org.cyclonedx.exception.ParseException;
 import org.cyclonedx.model.Bom;
+import org.cyclonedx.model.BomReference;
 import org.cyclonedx.model.Component;
+import org.cyclonedx.model.Dependency;
 import org.cyclonedx.parsers.JsonParser;
 import org.junit.jupiter.api.Assumptions;
 
 import io.quarkus.deployment.util.ContainerRuntimeUtil;
 import io.quarkus.test.services.quarkus.model.QuarkusProperties;
-
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 public class CycloneDxUtils {
 
@@ -94,22 +92,21 @@ public class CycloneDxUtils {
 
     }
 
-    static void assertFrameworkBomProvides(JsonNode root, String frameworkBomRef) throws IOException {
-        JsonNode dependencies = root.get("dependencies");
+    static void assertFrameworkBomProvides(Bom sbom, String frameworkBomRef) throws IOException {
 
         List<String> sbomDefinedDependenciesRefs = new ArrayList<>();
         List<String> frameworkBomProvidesRefs = new ArrayList<>();
-        for (JsonNode item : dependencies) {
-            if (item.get("ref").asText().equals(frameworkBomRef)) {
-                assertThat(item.has("provides")).isTrue();
 
-                JsonNode provides = item.get("provides");
+        for (Dependency dep : sbom.getDependencies()) {
+            if (frameworkBomRef.equals(dep.getRef())) {
+                List<BomReference> provides = dep.getProvides();
                 assertThat(provides).hasSizeGreaterThan(0);
-                for (JsonNode enrty : provides) {
-                    frameworkBomProvidesRefs.add(enrty.asText());
+
+                for (BomReference provided : provides) {
+                    frameworkBomProvidesRefs.add(provided.getRef());
                 }
             } else {
-                sbomDefinedDependenciesRefs.add(item.get("ref").asText());
+                sbomDefinedDependenciesRefs.add(dep.getRef());
             }
         }
 
@@ -150,13 +147,6 @@ public class CycloneDxUtils {
         }
     }
 
-    static JsonNode getSbomRootNodeFromJar() throws IOException, ParseException {
-        try (InputStream is = getSbomInputStream()) {
-            ObjectMapper mapper = new ObjectMapper();
-            return mapper.readTree(is);
-        }
-    }
-
     private static InputStream getSbomInputStream() throws IOException, ParseException {
         // If (ever) multiple applications get tested in this module, the path to the jar would be
         // app.getServiceFolder().toAbsolutePath().resolve("mvn-build/target/quarkus-app/quarkus/generated-bytecode.jar");
@@ -173,16 +163,9 @@ public class CycloneDxUtils {
     }
 
     static Bom getSbomFromNativeImage() throws Exception {
-        Bom syftBom = new JsonParser().parse(getSbomStringFromNativeImage().getBytes(StandardCharsets.UTF_8));
-        assertThat(syftBom).isNotNull();
-        return syftBom;
-    }
-
-    static JsonNode getSbomRootNodeFromNativeImage() throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
-        String sbomContent = getSbomStringFromNativeImage();
-        Files.writeString(Path.of("target/embedded-sbom-native.json"), sbomContent);
-        return mapper.readTree(sbomContent);
+        Bom sbom = new JsonParser().parse(getSbomStringFromNativeImage().getBytes(StandardCharsets.UTF_8));
+        assertThat(sbom).isNotNull();
+        return sbom;
     }
 
     private static String getSbomStringFromNativeImage() throws Exception {
@@ -193,7 +176,7 @@ public class CycloneDxUtils {
 
         final ContainerRuntimeUtil.ContainerRuntime containerRuntime = ContainerRuntimeUtil.detectContainerRuntime(false);
         Assumptions.assumeTrue(containerRuntime != ContainerRuntimeUtil.ContainerRuntime.UNAVAILABLE,
-                "Skipping syft verification since no container runtime is available");
+                "Skipping verification since no container runtime is available");
 
         final String runtime = containerRuntime.getExecutableName();
         // podman run --rm -ti --entrypoint /usr/bin/native-image-utils registry.access.redhat.com/quarkus/mandrel-25-rhel9:25.0 help
@@ -213,7 +196,7 @@ public class CycloneDxUtils {
         }
         final int exitCode = process.waitFor();
         assertThat(exitCode)
-                .as("syft exited with code %d", exitCode)
+                .as("Execution exited with code %d", exitCode)
                 .isZero();
 
         return output;
