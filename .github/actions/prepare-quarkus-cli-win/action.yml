@@ -1,5 +1,10 @@
-name: 'Create Quarkus CLI 3.40.999-SNAPSHOT'
-description: 'Creates Quarkus CLI based on the current Quarkus main (3.40.999-SNAPSHOT version)'
+name: 'Create Quarkus CLI'
+description: 'Creates Quarkus CLI based on the saved Quarkus main'
+inputs:
+  version:
+    description: 'Quarkus version to use'
+    required: false
+    default: '999-SNAPSHOT'
 runs:
   using: "composite"
   steps:
@@ -8,7 +13,7 @@ runs:
       run: |
         $quarkusCliFileContent = @"
         @ECHO OFF
-        java -jar %HOMEDRIVE%%HOMEPATH%\.m2\repository\io\quarkus\quarkus-cli\3.40.999-SNAPSHOT\quarkus-cli-3.40.999-SNAPSHOT-runner.jar %*
+        java -jar %HOMEDRIVE%%HOMEPATH%\.m2\repository\io\quarkus\quarkus-cli\${{ inputs.version }}\quarkus-cli-${{ inputs.version }}-runner.jar %*
         "@
         New-Item -Path "$(pwd)\quarkus-dev-cli.bat" -ItemType File
         Set-Content -Path "$(pwd)\quarkus-dev-cli.bat" -Value $quarkusCliFileContent

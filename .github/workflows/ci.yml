@@ -8,7 +8,7 @@ concurrency:
 
 env:
   TESTCONTAINERS_PULL_TIMEOUT: 300
-
+  QUARKUS_VERSION: 999-SNAPSHOT
 jobs:
   detect-test-suite-modules:
     name: Detect Modules in PR
@@ -163,6 +163,8 @@ jobs:
         with:
           wait-before-restore: false
       - uses: ./.github/actions/prepare-quarkus-cli
+        with:
+          version: ${{ env.QUARKUS_VERSION }}
       - uses: ./.github/actions/use-docker-mirror
       - name: Install Maven settings
         run: cp .github/mvn-settings.xml ~/.m2/settings.xml
@@ -221,6 +223,8 @@ jobs:
         with:
           wait-before-restore: false
       - uses: ./.github/actions/prepare-quarkus-cli
+        with:
+          version: ${{ env.QUARKUS_VERSION }}
       - uses: ./.github/actions/use-docker-mirror
       - name: Install Maven settings
         run: cp .github/mvn-settings.xml ~/.m2/settings.xml
@@ -281,6 +285,8 @@ jobs:
         with:
           wait-before-restore: false
       - uses: ./.github/actions/prepare-quarkus-cli
+        with:
+          version: ${{ env.QUARKUS_VERSION }}
       - uses: ./.github/actions/use-docker-mirror
       - name: Install Maven settings
         run: cp .github/mvn-settings.xml ~/.m2/settings.xml
@@ -338,6 +344,8 @@ jobs:
         with:
           wait-before-restore: false
       - uses: ./.github/actions/prepare-quarkus-cli-win
+        with:
+          version: ${{ env.QUARKUS_VERSION }}
       - name: Install Maven settings
         shell: bash
         run: cp .github/mvn-settings.xml ~/.m2/settings.xml
