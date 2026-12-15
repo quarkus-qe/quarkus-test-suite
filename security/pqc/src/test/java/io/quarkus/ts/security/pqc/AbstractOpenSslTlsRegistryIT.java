@@ -109,7 +109,17 @@ public abstract class AbstractOpenSslTlsRegistryIT extends BaseVertX {
     void testRelaxedWithDefaultAndClientX25519MLKEM768Only() {
         restartAppAndChangeEnforcementProperty("relaxed");
 
-        sendRequestAndExpectFailure(List.of("X25519MLKEM768"), app.getURI(Protocol.HTTPS) + "/hello", certificate);
+        // 'relaxed' makes the server fall back to the engine's default key exchange groups, so the outcome
+        // depends on whether this stack advertises a PQC hybrid by default. Netty enables X25519MLKEM768
+        // among the defaults as of 4.1.142, see https://github.com/netty/netty/pull/18692, and a PQC
+        // capable JDK does the same, in which case client and server share a group and the handshake
+        // completes. Without PQC support the server only offers classical groups and the handshake fails.
+        String url = app.getURI(Protocol.HTTPS) + "/hello";
+        if (isPqcAvailable()) {
+            sendRequest(List.of("X25519MLKEM768"), url, certificate);
+        } else {
+            sendRequestAndExpectFailure(List.of("X25519MLKEM768"), url, certificate);
+        }
     }
 
     @Test
