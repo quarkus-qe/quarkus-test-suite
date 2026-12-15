@@ -5,6 +5,7 @@ on:
     - cron: '0 23 * * *'
 env:
   TESTCONTAINERS_PULL_TIMEOUT: 300
+  QUARKUS_VERSION: 999-SNAPSHOT
 jobs:
   build-quarkus:
     name: Build Quarkus
@@ -35,7 +36,7 @@ jobs:
           ---
           core:
             branch: main
-            version: 999-SNAPSHOT
+            version: ${{ env.QUARKUS_VERSION }}
           platform:
             branch: main
             version: 999-core-main-SNAPSHOT
@@ -89,6 +90,8 @@ jobs:
           check-latest: true
       - uses: ./.github/actions/cache-quarkus
       - uses: ./.github/actions/prepare-quarkus-cli
+        with:
+          version: ${{ env.QUARKUS_VERSION }}
       - uses: ./.github/actions/use-docker-mirror
       - name: Install Maven settings
         run: cp .github/mvn-settings.xml ~/.m2/settings.xml
@@ -126,6 +129,8 @@ jobs:
           check-latest: true
       - uses: ./.github/actions/cache-quarkus
       - uses: ./.github/actions/prepare-quarkus-cli
+        with:
+          version: ${{ env.QUARKUS_VERSION }}
       - uses: ./.github/actions/use-docker-mirror
       - name: Install Maven settings
         run: cp .github/mvn-settings.xml ~/.m2/settings.xml
@@ -164,6 +169,8 @@ jobs:
           check-latest: true
       - uses: ./.github/actions/cache-quarkus
       - uses: ./.github/actions/prepare-quarkus-cli
+        with:
+          version: ${{ env.QUARKUS_VERSION }}
       - uses: ./.github/actions/use-docker-mirror
       - name: Install Maven settings
         run: cp .github/mvn-settings.xml ~/.m2/settings.xml
@@ -199,6 +206,8 @@ jobs:
           check-latest: true
       - uses: ./.github/actions/cache-quarkus
       - uses: ./.github/actions/prepare-quarkus-cli-win
+        with:
+          version: ${{ env.QUARKUS_VERSION }}
       - name: Install Maven settings
         shell: bash
         run: cp .github/mvn-settings.xml ~/.m2/settings.xml
@@ -278,6 +287,8 @@ jobs:
           check-latest: true
       - uses: ./.github/actions/cache-quarkus
       - uses: ./.github/actions/prepare-quarkus-cli
+        with:
+          version: ${{ env.QUARKUS_VERSION }}
       - uses: ./.github/actions/use-docker-mirror
       - name: Login to Red Hat registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -322,6 +333,8 @@ jobs:
           check-latest: true
       - uses: ./.github/actions/cache-quarkus
       - uses: ./.github/actions/prepare-quarkus-cli
+        with:
+          version: ${{ env.QUARKUS_VERSION }}
       - uses: ./.github/actions/use-docker-mirror
       - name: Login to Red Hat registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
