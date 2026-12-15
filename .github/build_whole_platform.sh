@@ -61,46 +61,50 @@ PLATFORM_BUILD=$(yq -r '.platform.version' ${CONFIG})
 echo "Building platform ${PLATFORM_BUILD} using Quarkus Core ${QUARKUS_BUILD}, Langchain4j ${LANGCHAIN4J_BUILD}, MCP server ${MCP_BUILD} and HTTP Problem ${HTTP_PROBLEM_BUILD}"
 
 BASE_DIR=${PWD}
+
+export MAVEN_ARGS=" -B -ntp -Dmaven.repo.local=${REPO} -s ${SETTINGS} "${MAVEN_ARGS=" "}
 # ====================
 echo "Building core ${CORE_BRANCH}"
 
 git clone -b ${CORE_BRANCH} https://github.com/quarkusio/quarkus.git && cd quarkus
-mvn -B -ntp -s "${SETTINGS}" clean install -Dquickly -Dno-test-modules -Prelocations -Dinsecure.repositories=WARN -Dmaven.repo.local="${REPO}" -DaltDeploymentRepository=local::file:"${REPO}" -DdeployAtEnd
+mvn clean install -Dquickly -Dno-test-modules -Prelocations -Dinsecure.repositories=WARN -DaltDeploymentRepository=local::file:"${REPO}" -DdeployAtEnd
 cd ${BASE_DIR}
 # ====================
 echo "Build Quarkus Langchain4j ${LANGCHAIN4J_BUILD}"
 
 git clone -b ${LANGCHAIN4J_BRANCH} https://github.com/quarkiverse/quarkus-langchain4j.git && cd quarkus-langchain4j
-mvn versions:set -DnewVersion=${LANGCHAIN4J_BUILD} -DgenerateBackupPoms=false -B -ntp -s "${SETTINGS}"
+mvn versions:set -DnewVersion=${LANGCHAIN4J_BUILD} -DgenerateBackupPoms=false
 # integration tests depend on platform by default (see https://github.com/quarkiverse/quarkus-langchain4j/issues/2633)
-mvn versions:set-property -Dproperty=quarkus.platform.version -DnewVersion=${QUARKUS_BUILD} -DgenerateBackupPoms=false -B -ntp -s "${SETTINGS}"
-mvn versions:set-property -Dproperty=quarkus.platform.group-id -DnewVersion=io.quarkus -DgenerateBackupPoms=false -B -ntp -s "${SETTINGS}"
-mvn -B -ntp -s "${SETTINGS}" clean install -DskipTests -Dquarkus.version=${QUARKUS_BUILD} -Dmaven.repo.local="${REPO}" -DaltDeploymentRepository=local::file:"${REPO}" -DdeployAtEnd
+mvn versions:set-property -Dproperty=quarkus.platform.version -DnewVersion=${QUARKUS_BUILD} -DgenerateBackupPoms=false
+mvn versions:set-property -Dproperty=quarkus.version -DnewVersion=${QUARKUS_BUILD} -DgenerateBackupPoms=false
+mvn versions:set-property -Dproperty=quarkus.platform.group-id -DnewVersion=io.quarkus -DgenerateBackupPoms=false
+mvn clean install -Dquickly -DaltDeploymentRepository=local::file:"${REPO}" -DdeployAtEnd
 cd ${BASE_DIR}
 # ====================
 echo "Build Quarkus MCP Server ${MCP_BUILD}"
 git clone -b ${MCP_BRANCH} https://github.com/quarkiverse/quarkus-mcp-server.git && cd quarkus-mcp-server
-mvn versions:set -DnewVersion=${MCP_BUILD} -DgenerateBackupPoms=false  -B -ntp -s "${SETTINGS}"
-mvn -B -ntp -s "${SETTINGS}" clean install -DskipTests -Dquarkus.version=${QUARKUS_BUILD} -Dmaven.repo.local="${REPO}" -DaltDeploymentRepository=local::file:"${REPO}" -DdeployAtEnd
+mvn versions:set -DnewVersion=${MCP_BUILD} -DgenerateBackupPoms=false
+mvn versions:set-property -Dproperty=quarkus.version -DnewVersion=${QUARKUS_BUILD} -DgenerateBackupPoms=false
+mvn clean install -DskipTests -DaltDeploymentRepository=local::file:"${REPO}" -DdeployAtEnd
 cd ${BASE_DIR}
 # ====================
 echo "Build Quarkus HTTP Problem ${HTTP_PROBLEM_BUILD}"
 git clone -b ${HTTP_PROBLEM_BRANCH} https://github.com/quarkiverse/quarkus-http-problem.git && cd quarkus-http-problem
-mvn versions:set -DnewVersion=${HTTP_PROBLEM_BUILD} -DgenerateBackupPoms=false  -B -ntp -s "${SETTINGS}"
-mvn -B -ntp -s "${SETTINGS}" clean install -DskipTests -Dquarkus.version=${QUARKUS_BUILD} -Dmaven.repo.local="${REPO}" -DaltDeploymentRepository=local::file:"${REPO}" -DdeployAtEnd
+mvn versions:set -DnewVersion=${HTTP_PROBLEM_BUILD} -DgenerateBackupPoms=false
+mvn clean install -DskipTests -Dquarkus.version=${QUARKUS_BUILD} -DaltDeploymentRepository=local::file:"${REPO}" -DdeployAtEnd
 cd ${BASE_DIR}
 # ====================
 git clone -b ${PLATFORM_BRANCH} https://github.com/quarkusio/quarkus-platform.git && cd quarkus-platform
 mvn versions:set -ntp -DnewVersion=${PLATFORM_BUILD} -s "${SETTINGS}"
-mvn versions:set-property -ntp -Dproperty=quarkus.version -DnewVersion=${QUARKUS_BUILD} -DgenerateBackupPoms=false -s "${SETTINGS}"
-mvn versions:set-property -ntp -Dproperty=quarkus-langchain4j.version -DnewVersion=${LANGCHAIN4J_BUILD} -DgenerateBackupPoms=false -s "${SETTINGS}"
-mvn versions:set-property -ntp -Dproperty=quarkus-mcp-server.version -DnewVersion=${MCP_BUILD} -DgenerateBackupPoms=false -s "${SETTINGS}"
-mvn versions:set-property -ntp -Dproperty=quarkus-http-problem.version -DnewVersion=${HTTP_PROBLEM_BUILD} -DgenerateBackupPoms=false -s "${SETTINGS}"
+mvn versions:set-property -Dproperty=quarkus.version -DnewVersion=${QUARKUS_BUILD} -DgenerateBackupPoms=false
+mvn versions:set-property -Dproperty=quarkus-langchain4j.version -DnewVersion=${LANGCHAIN4J_BUILD} -DgenerateBackupPoms=false
+mvn versions:set-property -Dproperty=quarkus-mcp-server.version -DnewVersion=${MCP_BUILD} -DgenerateBackupPoms=false
+mvn versions:set-property -Dproperty=quarkus-http-problem.version -DnewVersion=${HTTP_PROBLEM_BUILD} -DgenerateBackupPoms=false
 
 # mark everything as disabled
 xsltproc -o pom.xml "${MINIMISER}" pom.xml
 #same script but with standard bash
 #grep -A1 '<member>' pom.xml | grep name | grep -iv -e 'langchain4j' -e 'mcpserver' | xargs -I '{}' sed -i '\|{}|a <enabled>false<\/enabled>' pom.xml
 
-mvn -ntp -Dsync -s "${SETTINGS}" -Dmaven.repo.local="${REPO}"
-mvn -ntp clean -V install -DskipTests -DskipITs -Prelease -Dgpg.skip=true -s "${SETTINGS}" -Dmaven.repo.local="${REPO}"
+mvn -Dsync
+mvn clean -V install -DskipTests -DskipITs -Prelease -Dgpg.skip=true

@@ -46,7 +46,7 @@ jobs:
             branch: main
             version: 999-SNAPSHOT
           httpp:
-            branch: 3.x
+            branch: main
             version: 999-SNAPSHOT
           EOF
       - name: Build Quarkus Platform and its dependencies
