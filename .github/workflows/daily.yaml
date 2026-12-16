@@ -32,6 +32,10 @@ jobs:
           mkdir -p maven-repository
           echo "LOCAL_REPO=$(pwd)/maven-repository" >> $GITHUB_ENV
           echo "MVN_SETTINGS=$GITHUB_WORKSPACE/.github/mvn-settings.xml" >> $GITHUB_ENV
+          # we need to use mirrors for gradle, otherwise it tries to download dependencies from Maven Central
+          # and this occasionally leads to failures due to download limits 
+          mkdir ~/.gradle
+          cp $GITHUB_WORKSPACE/.github/configs/init.gradle ~/.gradle
           cat > $GITHUB_WORKSPACE/.github/config.yaml <<EOF
           ---
           core:

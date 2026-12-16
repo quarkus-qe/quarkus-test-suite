@@ -1,0 +1,31 @@
+def repositoriesConfiguration = {
+    mavenLocal()
+
+    maven {
+        url = uri("https://maven-central.storage-download.googleapis.com/maven2")
+    }
+
+    gradlePluginPortal()
+}
+
+settingsEvaluated { settings ->
+    settings.pluginManagement {
+        repositories.clear()
+        repositories repositoriesConfiguration
+    }
+
+    settings.dependencyResolutionManagement {
+        repositories.clear()
+        repositories repositoriesConfiguration
+    }
+}
+
+allprojects {
+    buildscript {
+        repositories.clear()
+        repositories repositoriesConfiguration
+    }
+
+    repositories.clear()
+    repositories repositoriesConfiguration
+}
