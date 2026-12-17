@@ -43,7 +43,7 @@ public abstract class AbstractOpenSslRestClientIT {
 
     @Test
     @Order(2)
-    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkus-qe/quarkus-test-suite/issues/3300")
+    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkusio/quarkus/issues/59495")
     public void testClientStrictSecP256r1MLKEM768AndServerStrictX25519MLKEM768() {
         setupAndRestartClient(client, "strict", "SecP256r1MLKEM768");
         client.given()
@@ -89,7 +89,7 @@ public abstract class AbstractOpenSslRestClientIT {
 
     @Test
     @Order(6)
-    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkus-qe/quarkus-test-suite/issues/3300")
+    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkusio/quarkus/issues/59495")
     public void testClientStrictSecP256r1MLKEM768AndServerClientNegotiatedX25519MLKEM768() {
         setupAndRestartClient(client, "strict", "SecP256r1MLKEM768");
         client.given()
@@ -135,7 +135,7 @@ public abstract class AbstractOpenSslRestClientIT {
 
     @Test
     @Order(10)
-    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkus-qe/quarkus-test-suite/issues/3300")
+    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkusio/quarkus/issues/59495")
     public void testClientStrictSecP256r1MLKEM768AndServerClientNegotiatedX25519MLKEM768AndX25519() {
         setupAndRestartClient(client, "strict", "SecP256r1MLKEM768");
         client.given()
@@ -169,7 +169,7 @@ public abstract class AbstractOpenSslRestClientIT {
 
     @Test
     @Order(13)
-    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkus-qe/quarkus-test-suite/issues/3300")
+    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkusio/quarkus/issues/59495")
     public void testClientStrictX25519MLKEM768AndServerRelaxed() {
         setupAndRestartServer(server, "relaxed", "X25519");
         setupAndRestartClient(client, "strict", "X25519MLKEM768");
@@ -182,7 +182,7 @@ public abstract class AbstractOpenSslRestClientIT {
 
     @Test
     @Order(14)
-    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkus-qe/quarkus-test-suite/issues/3300")
+    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkusio/quarkus/issues/59495")
     public void testClientStrictSecP256r1MLKEM768AndServerRelaxed() {
         setupAndRestartClient(client, "strict", "SecP256r1MLKEM768");
         client.given()
@@ -194,7 +194,7 @@ public abstract class AbstractOpenSslRestClientIT {
 
     @Test
     @Order(15)
-    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkus-qe/quarkus-test-suite/issues/3300")
+    @DisabledOnJre(value = JRE.JAVA_25, disabledReason = "https://github.com/quarkusio/quarkus/issues/59495")
     public void testClientClientNegotiatedX25519MLKEM768AndServerRelaxed() {
         setupAndRestartClient(client, "client-negotiated", "X25519MLKEM768");
         client.given()
