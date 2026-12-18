@@ -106,6 +106,7 @@ public abstract class AbstractOpenSslTlsRegistryIT extends BaseVertX {
 
     @Test
     @Order(11)
+    @Disabled("https://github.com/quarkusio/quarkus/issues/59496")
     void testRelaxedWithDefaultAndClientX25519MLKEM768Only() {
         restartAppAndChangeEnforcementProperty("relaxed");
 
