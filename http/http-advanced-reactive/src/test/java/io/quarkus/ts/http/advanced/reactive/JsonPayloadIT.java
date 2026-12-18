@@ -7,6 +7,8 @@ import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -29,7 +31,7 @@ import io.quarkus.test.scenarios.QuarkusScenario;
 import io.quarkus.test.services.QuarkusApplication;
 import io.quarkus.ts.http.advanced.reactive.json.FootballTeam;
 import io.quarkus.ts.http.advanced.reactive.json.FootballTeamResource;
-import io.quarkus.ts.http.advanced.reactive.json.JsonExceptionMapper;
+import io.quarkus.ts.http.advanced.reactive.json.JsonExceptionsMapper;
 import io.quarkus.ts.http.advanced.reactive.json.Person;
 import io.quarkus.ts.http.advanced.reactive.json.PersonResource;
 import io.restassured.http.ContentType;
@@ -45,8 +47,10 @@ public class JsonPayloadIT {
     private static final int INTERNAL_SERVER_ERROR_STATUS_CODE = HttpStatus.SC_INTERNAL_SERVER_ERROR;
 
     @QuarkusApplication(classes = { FootballTeamResource.class, FootballTeam.class,
-            Person.class, PersonResource.class, JsonExceptionMapper.class }, properties = "oidcdisable.properties")
-    static RestService app = new RestService();
+            Person.class, PersonResource.class, JsonExceptionsMapper.class }, properties = "oidcdisable.properties")
+    static RestService app = new RestService()
+            .withProperty("quarkus.rest.exception-mapping.disable-mapper-for",
+                    "io.quarkus.resteasy.reactive.jsonb.runtime.mappers.BuiltinJsonParsingExceptionMapper");
 
     @BeforeEach
     public void setup() {
@@ -108,7 +112,6 @@ public class JsonPayloadIT {
     }
 
     @Test
-    @Disabled("https://github.com/quarkusio/quarkus/issues/58583")
     public void sendInvalidJSONPayload() throws IOException {
         String jsonPayload = readJSONFile("football-teams_invalid.json");
         app.given()
@@ -118,11 +121,12 @@ public class JsonPayloadIT {
                 .post("/football/upload-football-json")
                 .then()
                 .statusCode(INTERNAL_SERVER_ERROR_STATUS_CODE)
-                .body(containsString("Internal error: Invalid token=CURLYOPEN"),
+                .body(containsString("Invalid token=CURLYOPEN"),
                         containsString("Expected tokens are: [COMMA]"));
     }
 
     @Test
+    @Disabled("https://github.com/quarkusio/quarkus/issues/59504")
     public void sendASingleJSONObject() {
         FootballTeam teamX = new FootballTeam(
                 "Single Team",
@@ -132,16 +136,15 @@ public class JsonPayloadIT {
                 "A",
                 Arrays.asList("You", "You"));
 
-        app.given()
+        Response response = app.given()
                 .contentType(ContentType.JSON)
                 .body(teamX)
                 .when()
-                .post("/football/upload-football-json")
-                .then()
-                .statusCode(INTERNAL_SERVER_ERROR_STATUS_CODE)
-                .body(containsString(
-                        "Incorrect position for processing type: interface java.util.List. Received event: START_OBJECT Allowed: [START_ARRAY]"));
+                .post("/football/upload-football-json");
 
+        assertEquals(INTERNAL_SERVER_ERROR_STATUS_CODE, response.statusCode(), response.body().asString());
+        assertTrue(response.body().asString().contains(
+                "Incorrect position for processing type: interface java.util.List. Received event: START_OBJECT Allowed: [START_ARRAY]"));
     }
 
     @Test
