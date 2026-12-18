@@ -8,6 +8,7 @@ import static io.restassured.RestAssured.given;
 
 import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledForJreRange;
@@ -74,14 +75,17 @@ public abstract class AbstractGraphQLIT {
     }
 
     @Test
+    @Disabled("https://github.com/quarkusio/quarkus/issues/59502")
     public void singleGet() {
         final Response response = sendGetQuery("friend(name:\"Aristotle\"){name}");
         final JsonPath json = response.jsonPath();
-        Assertions.assertEquals("Plato", json.getString("data.friend.name"));
+        Assertions.assertEquals("Plato", json.getString("data.friend.name"),
+                "Did not find the answer in " + json.prettyPrint());
     }
 
     @Test
     @Tag("QUARKUS-2485")
+    @Disabled("https://github.com/quarkusio/quarkus/issues/59502")
     public void singleGetReactive() {
         final Response response = sendGetQuery("friend_reactive(name:\"Aristotle\"){name}");
         final JsonPath json = response.jsonPath();
@@ -178,6 +182,7 @@ public abstract class AbstractGraphQLIT {
     @DisabledForJreRange(max = JRE.JAVA_20, disabledReason = "VTs supported for Java 21+")
     @Tag("QUARKUS-6521")
     @Test
+    @Disabled("https://github.com/quarkusio/quarkus/issues/59502")
     public void singleGet_virtualThread() {
         final Response response = sendGetQuery("friend_vt(name:\"Aristotle\"){name}");
         final JsonPath json = response.jsonPath();
