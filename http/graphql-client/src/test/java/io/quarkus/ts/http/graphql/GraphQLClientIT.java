@@ -5,6 +5,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import java.net.URLEncoder;
 
 import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledForJreRange;
@@ -24,6 +25,7 @@ public class GraphQLClientIT {
     static final RestService app = new RestService();
 
     @Test
+    @Disabled("https://github.com/quarkusio/quarkus/issues/59502")
     public void testClientCalledFromVirtualThread() {
         app
                 .given()
