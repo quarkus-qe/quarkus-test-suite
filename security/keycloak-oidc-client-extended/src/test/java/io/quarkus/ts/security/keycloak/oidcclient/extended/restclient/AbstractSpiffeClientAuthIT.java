@@ -76,7 +76,9 @@ abstract public class AbstractSpiffeClientAuthIT {
             .withProperty("quarkus.oidc-client.credentials.jwt.token-path", SPIFFE_TOKEN_PATH)
             .withProperty("quarkus.oidc-client.early-tokens-acquisition", "false")
             .withProperty("spiffe.test.token-path", SPIFFE_TOKEN_PATH)
-            .withProperty("spiffe.test.jwks", AbstractSpiffeClientAuthIT::computeJwks);
+            // Base64url-encoded: Windows strips the double quotes of JSON passed as a -D command-line argument
+            .withProperty("spiffe.test.jwks-base64",
+                    () -> Base64.encodeBase64URLSafeString(computeJwks().getBytes(StandardCharsets.UTF_8)));
 
     @Test
     @Order(1)
