@@ -31,9 +31,6 @@ import io.restassured.http.ContentType;
 @DisabledOnSemeruJdk(reason = "OpenJ9 condy bug breaks Quarkus 4 app startup, see https://github.com/eclipse-openj9/openj9/issues/25187")
 public class MixedSourcesIT {
     private static final String SQL_USER = "quarkus_test";
-    // SCRAM-SHA-256 (Postgres) uses the password as an HMAC key; FIPS PKCS#11 (NSS) rejects short keys (CKR_KEY_SIZE_RANGE), so the short passwords fail
-    // TODO: set the FIPS-safe (long) password in the Postgres DatabaseService of the test framework and drop this workaround
-    private static final String SQL_PASSWORD = "quarkus_test_fips_long_password";
     private static final String SQL_DATABASE = "quarkus_test";
     private static final int POSTGRES_PORT = 5432;
     private static final int MYSQL_PORT = 3306;
@@ -41,14 +38,12 @@ public class MixedSourcesIT {
     @Container(image = "${postgresql.latest.image}", port = POSTGRES_PORT, expectedLog = "listening on IPv4 address")
     static PostgresqlService postgres = new PostgresqlService()
             .withUser(SQL_USER)
-            .withPassword(SQL_PASSWORD)
             .withDatabase(SQL_DATABASE)
             .withProperty("PGDATA", "/tmp/psql");
 
     @Container(image = "${mysql.image}", port = MYSQL_PORT, expectedLog = "ready for connections.* port: " + MYSQL_PORT)
     static MySqlService mysql = new MySqlService()
             .withUser(SQL_USER)
-            .withPassword(SQL_PASSWORD)
             .withDatabase(SQL_DATABASE);
 
     @QuarkusApplication(properties = "mixed.properties", classes = { Fruit.class, FruitResource.class, Car.class,
@@ -58,9 +53,11 @@ public class MixedSourcesIT {
     }, dependencies = { @Dependency(artifactId = "quarkus-jdbc-mysql") })
     static RestService app = new RestService()
             .withProperty("fruits.url", postgres::getReactiveUrl)
+            .withProperty("fruits.username", postgres::getUser)
+            .withProperty("fruits.password", postgres::getPassword)
             .withProperty("cars.url", mysql::getJdbcUrl)
-            .withProperty("db.username", SQL_USER)
-            .withProperty("db.password", SQL_PASSWORD);
+            .withProperty("cars.username", mysql::getUser)
+            .withProperty("cars.password", mysql::getPassword);
 
     protected RestService getApp() {
         return app;
