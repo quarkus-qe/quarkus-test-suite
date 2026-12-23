@@ -244,7 +244,7 @@ public abstract class TransactionCommons {
                     .onFailMessage("If the validation query times out correctly, app should return 500");
 
             // If the validation query times out correctly, app show throw this exception
-            getApp().logs().assertContains("Caused by: java.net.SocketTimeoutException: Read timed out");
+            getApp().logs().assertContains("Caused by: java.sql.SQLException: Sorry, acquisition timeout!");
         } finally {
             // disable delay after test is done
             sqlProxy.setValidationQueryDelay(0);
