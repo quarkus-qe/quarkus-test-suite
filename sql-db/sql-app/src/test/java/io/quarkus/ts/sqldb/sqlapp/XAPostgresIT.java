@@ -15,10 +15,7 @@ public class XAPostgresIT extends AbstractSqlDatabaseIT {
     static final int POSTGRESQL_PORT = 5432;
 
     @Container(image = "${postgresql.latest.image}", port = POSTGRESQL_PORT, expectedLog = "listening on IPv4 address")
-    static PostgresqlService database = new PostgresqlService()
-            .withUser("user")
-            .withPassword("user")
-            .withDatabase("mydb");
+    static PostgresqlService database = new PostgresqlService();
 
     @QuarkusApplication
     static RestService app = new RestService().withProperties("postgresql.properties")

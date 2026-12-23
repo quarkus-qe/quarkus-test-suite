@@ -11,9 +11,12 @@ import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
 
 public class PostgresqlResource implements QuarkusTestResourceLifecycleManager {
 
-    // SCRAM-SHA-256 (Postgres) uses the password as an HMAC key; FIPS PKCS#11 (NSS) rejects short keys (CKR_KEY_SIZE_RANGE), so the short passwords fail
-    // TODO: set the FIPS-safe (long) password in the Postgres DatabaseService of the test framework and drop this workaround
-    private static final String POSTGRESQL_PASSWORD = "quarkus_test_fips_long_password";
+    /**
+     * This container is not managed by the test framework, so unlike {@code PostgresqlService} it needs its own
+     * password. SCRAM-SHA-256 uses the password bytes as the HMAC-SHA-256 key, and a FIPS-enabled host refuses HMAC
+     * keys shorter than 112 bits, so this must stay at least 14 characters long.
+     */
+    private static final String POSTGRESQL_PASSWORD = "postgresql_fips_safe_password";
     private GenericContainer<?> postgresContainer;
     private static final String POSTGRESQL_IMAGE_NAME = System.getProperty("postgresql.latest.image");
 
