@@ -15,7 +15,7 @@ import io.quarkus.test.services.containers.model.KafkaVendor;
 @DisabledOnNative(reason = "https://github.com/quarkusio/quarkus/issues/57243") //todo enable when fixed
 public class StrimziKafkaAvroGroupIdIT extends BaseKafkaAvroGroupIdIT {
 
-    @KafkaContainer(vendor = KafkaVendor.STRIMZI, withRegistry = true, registryPath = "/apis/registry/v3")
+    @KafkaContainer(vendor = KafkaVendor.STRIMZI_CLUSTER, withRegistry = true, registryPath = "/apis/registry/v3")
     static KafkaService kafka = new KafkaService();
 
     @QuarkusApplication
