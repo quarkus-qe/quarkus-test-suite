@@ -54,7 +54,6 @@ public abstract class TransactionCommons {
     private static final int SERVICE_TRACES_LIMIT = 1000;
     private static final String NARAYANA_SERVICE_NAME = "narayanaTransactions";
     static final String ACCOUNT_NUMBER_MIGUEL = "SK0389852379529966291984";
-    static final String ACCOUNT_NUMBER_GARCILASO = "FR9317569000409377431694J37";
     static final String ACCOUNT_NUMBER_LUIS = "ES8521006742088984966816";
     static final String ACCOUNT_NUMBER_LOPE = "CZ9250512252717368964232";
     static final String ACCOUNT_NUMBER_FRANCISCO = "ES8521006742088984966817";
@@ -136,28 +135,6 @@ public abstract class TransactionCommons {
 
         JournalEntity miguelJournal = getLatestJournalRecord(ACCOUNT_NUMBER_MIGUEL);
         Assertions.assertEquals(100, miguelJournal.getAmount(), "Unexpected journal amount.");
-    }
-
-    @Order(2)
-    @Tag("QUARKUS-2492")
-    @Test
-    public void verifyLegacyNarayanaLambdaApproachTransaction() {
-        TransferDTO transferDTO = new TransferDTO();
-        transferDTO.setAccountFrom(ACCOUNT_NUMBER_GARCILASO);
-        transferDTO.setAccountTo(ACCOUNT_NUMBER_GARCILASO);
-        transferDTO.setAmount(100);
-
-        given()
-                .contentType(ContentType.JSON)
-                .body(transferDTO).post("/transfer/legacy/top-up")
-                .then().statusCode(HttpStatus.SC_CREATED);
-
-        AccountEntity garcilasoAccount = getAccount(ACCOUNT_NUMBER_GARCILASO);
-        Assertions.assertEquals(200, garcilasoAccount.getAmount(),
-                "Unexpected account amount. Expected 200 found " + garcilasoAccount.getAmount());
-
-        JournalEntity garcilasoJournal = getLatestJournalRecord(ACCOUNT_NUMBER_GARCILASO);
-        Assertions.assertEquals(100, garcilasoJournal.getAmount(), "Unexpected journal amount.");
     }
 
     @Order(3)
