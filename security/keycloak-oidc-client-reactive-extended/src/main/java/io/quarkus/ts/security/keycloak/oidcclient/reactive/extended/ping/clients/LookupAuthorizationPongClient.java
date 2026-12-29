@@ -29,6 +29,7 @@ import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.KeycloakBuilder;
 
 import io.quarkus.ts.security.keycloak.oidcclient.reactive.extended.model.Score;
+import io.smallrye.config.SecretKeys;
 
 @RegisterRestClient
 @ClientHeaderParam(name = "Authorization", value = "{lookupAuth}")
@@ -87,17 +88,20 @@ public interface LookupAuthorizationPongClient {
     default Client createClientWithTrustStore(Config config) throws KeyStoreException {
         Optional<String> truststorePathP12 = config.getOptionalValue("quarkus.tls.keycloak.trust-store.p12.path", String.class);
         Optional<String> truststorePathJks = config.getOptionalValue("quarkus.tls.keycloak.trust-store.jks.path", String.class);
+        // TLS registry passwords are secret keys since Quarkus 4.1 (https://github.com/quarkusio/quarkus/pull/58221)
         String truststorePassword;
         String trustStorePath;
         KeyStore trustStore;
 
         if (truststorePathP12.isPresent()) {
             trustStorePath = truststorePathP12.get();
-            truststorePassword = config.getValue("quarkus.tls.keycloak.trust-store.p12.password", String.class);
+            truststorePassword = SecretKeys
+                    .doUnlocked(() -> config.getValue("quarkus.tls.keycloak.trust-store.p12.password", String.class));
             trustStore = KeyStore.getInstance("PKCS12");
         } else if (truststorePathJks.isPresent()) {
             trustStorePath = truststorePathJks.get();
-            truststorePassword = config.getValue("quarkus.tls.keycloak.trust-store.jks.password", String.class);
+            truststorePassword = SecretKeys
+                    .doUnlocked(() -> config.getValue("quarkus.tls.keycloak.trust-store.jks.password", String.class));
             trustStore = KeyStore.getInstance("JKS");
         } else {
             return ClientBuilder.newClient();
