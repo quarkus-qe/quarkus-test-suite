@@ -32,6 +32,7 @@ import org.keycloak.authorization.client.AuthzClient;
 import org.keycloak.authorization.client.Configuration;
 
 import io.quarkus.ts.security.keycloak.oidcclient.extended.restclient.model.Score;
+import io.smallrye.config.SecretKeys;
 
 import javax.net.ssl.SSLContext;
 
@@ -88,15 +89,18 @@ public interface LookupAuthorizationPongClient {
         Optional<String> truststorePathP12 = config.getOptionalValue("quarkus.tls.keycloak.trust-store.p12.path", String.class);
         Optional<String> truststorePathJks = config.getOptionalValue("quarkus.tls.keycloak.trust-store.jks.path", String.class);
         final SSLConnectionSocketFactory sslConnectionSocketFactory;
+        // TLS registry passwords are secret keys since Quarkus 4.1 (https://github.com/quarkusio/quarkus/pull/58221)
         String truststorePassword;
         String trustStorePath;
 
         if (truststorePathP12.isPresent()) {
             trustStorePath = truststorePathP12.get();
-            truststorePassword = config.getValue("quarkus.tls.keycloak.trust-store.p12.password", String.class);
+            truststorePassword = SecretKeys
+                    .doUnlocked(() -> config.getValue("quarkus.tls.keycloak.trust-store.p12.password", String.class));
         } else if (truststorePathJks.isPresent()) {
             trustStorePath = truststorePathJks.get();
-            truststorePassword = config.getValue("quarkus.tls.keycloak.trust-store.jks.password", String.class);
+            truststorePassword = SecretKeys
+                    .doUnlocked(() -> config.getValue("quarkus.tls.keycloak.trust-store.jks.password", String.class));
         } else {
             return HttpClients.createDefault();
         }
