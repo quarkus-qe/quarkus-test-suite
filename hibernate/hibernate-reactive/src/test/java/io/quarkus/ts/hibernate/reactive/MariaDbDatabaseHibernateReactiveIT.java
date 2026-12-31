@@ -27,6 +27,8 @@ public class MariaDbDatabaseHibernateReactiveIT extends AbstractDatabaseHibernat
 
     @QuarkusApplication
     static RestService app = new RestService().withProperties("mysql.properties")
+            // MariaDB needs its own db-kind: the MySQL dialect emits "for update of", which MariaDB rejects
+            .withProperty("quarkus.datasource.db-kind", "mariadb")
             .withProperty("quarkus.datasource.username", MYSQL_USER)
             .withProperty("quarkus.datasource.password", MYSQL_PASSWORD)
             .withProperty("quarkus.datasource.reactive.url", database::getReactiveUrl);
